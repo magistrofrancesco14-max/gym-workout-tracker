@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Track your gym workout plans, weights, weekly progression, and rest timer." />
+    <meta name="keywords" content="gym, workout tracker, fitness, training log, exercises" />
+    <meta name="author" content="Francesco Magistro" />
+    <title>Profile — Gym Workout Tracker</title>
+    <link rel="stylesheet" href="css/root.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Gym Workout Tracker</h1>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="workouts.html">Workouts</a></li>
+          <li><a href="profile.html">Profile</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </nav>
+      <span id="user-state"></span>
+    </header>
+    <main>
+      <section id="profile-stats">
+        <h2>Athlete Stats</h2>
+        <div class="summary-cards">
+          <article class="card">
+            <h3>Total Sessions</h3>
+            <p id="profile-sessions">0</p>
+          </article>
+          <article class="card">
+            <h3>Total Volume</h3>
+            <p id="profile-volume">0 Kg</p>
+          </article>
+          <article class="card">
+            <h3>Saved Exercises</h3>
+            <p id="profile-exercises">0</p>
+          </article>
+        </div>
+      </section>
+      <section id="profile-settings">
+        <h2>Athlete Profile</h2>
+        <form id="profile-form" class="card">
+          <div class="form-group">
+            <label for="athlete-name">Athlete Name</label>
+            <input type="text" id="athlete-name" name="name" required placeholder="Athlete name" />
+          </div>
+          <div class="form-group">
+            <label for="athlete-weight">Body Weight (kg)</label>
+            <input type="number" id="athlete-weight" name="weight" min="30" max="250" step="0.25" required placeholder="75" />
+          </div>
+          <div class="form-group">
+            <label for="athlete-goal">Weekly Goal (days)</label>
+            <input type="number" id="athlete-goal" name="goal" min="1" max="7" required placeholder="3" />
+          </div>
+          <button type="submit" class="btn">Save Profile</button>
+          <p id="profile-message" class="form-message"></p>
+        </form>
+      </section>
+    </main>
+    <footer>
+      <p>© 2026 Gym Workout Tracker — Francesco Magistro</p>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>

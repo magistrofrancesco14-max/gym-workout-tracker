@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Track your gym workout plans, weights, weekly progression, and rest timer." />
+    <meta name="keywords" content="gym, workout tracker, fitness, training log, exercises" />
+    <meta name="author" content="Francesco Magistro" />
+    <title>Gym Workout Tracker</title>
+    <link rel="stylesheet" href="css/root.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <!-- Header -->
+    <header>
+      <h1>Gym Workout Tracker</h1>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="workouts.html">Workouts</a></li>
+          <li><a href="profile.html">Profile</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </nav>
+      <span id="user-state"></span>
+    </header>
+
+    <main>
+      <section id="overview">
+        <h2>Weekly Overview</h2>
+        <p id="week-progress">0 of 3 days completed</p>
+        <progress id="week-progress-bar" value="0" max="3">0%</progress>
+        <div class="summary-cards">
+          <article class="card">
+            <h3>Completed Sessions</h3>
+            <p id="completed-sessions">0</p>
+          </article>
+          <article class="card">
+            <h3>Total Volume</h3>
+            <p id="total-volume">0 Kg</p>
+          </article>
+          <article class="card">
+            <h3>Weekly Goal</h3>
+            <p id="weekly-goal">0 / 3</p>
+          </article>
+        </div>
+      </section>
+      <section id="today-workout">
+        <h2>Today's Workout</h2>
+        <article class="card featured-card">
+          <span class="badge badge-accent">Today</span>
+          <span class="badge" id="today-day-badge">Day 1</span>
+          <h3 id="today-title">Day 1</h3>
+
+          <a href="workouts.html">Open Workout</a>
+        </article>
+      </section>
+      <section id="your-split">
+        <h2>Your split</h2>
+        <div class="split-cards">
+          <article class="card">
+            <h3>Day 1</h3>
+            <p>Gruppi muscolari</p>
+            <span class="status-badge" id="status-day-1">Pending</span>
+            <a href="workouts.html">View Day 1</a>
+          </article>
+          <article class="card">
+            <h3>Day 2</h3>
+            <p>Gruppi muscolari</p>
+            <span class="status-badge" id="status-day-2">Pending</span>
+            <a href="workouts.html">View Day 2</a>
+          </article>
+          <article class="card">
+            <h3>Day 3</h3>
+            <p>Gruppi muscolari</p>
+            <span class="status-badge" id="status-day-3">Pending</span>
+            <a href="workouts.html">View Day 3</a>
+          </article>
+        </div>
+      </section>
+
+      <section id="rest-timer">
+        <h2>Rest Time</h2>
+        <div class="card timer-card">
+          <p class="timer-display" id="timer-display">01:30</p>
+          <label for="timer-select">Rest duration</label>
+          <select name="rest-duration" id="timer-select">
+            <option value="60">60"</option>
+            <option value="90" selected>90"</option>
+            <option value="120">120"</option>
+            <option value="180">180"</option>
+          </select>
+          <div class="timer-controls">
+            <button type="button" id="timer-start">Start</button>
+            <button type="button" id="timer-pause">Pause</button>
+            <button type="button" id="timer-reset">Reset</button>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>© 2026 Gym Workout Tracker — Francesco Magistro</p>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+:root {
+  --bg: #121417; /* background page */
+  --surface: #1c1f24; /* card, header, footer*/
+  --surface-alt: #252932; /* input, hover card */
+  --border: #2f3540;
+  --text: #f1f3f5; /* main text*/
+  --text-muted: #a4acb8; /* secondary text */
+  --success: #22c55e; /* completed */
+  --danger: #ef4444; /* form error*/
+  --accent: #3b82f6;
+  --accent-hover: #2563eb;
+}

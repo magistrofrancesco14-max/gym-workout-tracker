@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Track your gym workout plans, weights, weekly progression, and rest timer." />
+    <meta name="keywords" content="gym, workout tracker, fitness, training log, exercises" />
+    <meta name="author" content="Francesco Magistro" />
+    <title>Exercises - Gym Workout Tracker</title>
+    <link rel="stylesheet" href="css/root.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Gym Workout Tracker</h1>
+      <nav>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="exercises.html">Exercises</a></li>
+          <li><a href="workouts.html">Workouts</a></li>
+          <li><a href="profile.html">Profile</a></li>
+          <li><a href="login.html">Login</a></li>
+        </ul>
+      </nav>
+      <span id="user-state"></span>
+    </header>
+    <!-- Main -->
+    <main>
+      <!-- Exercise filters -->
+      <section id="exercise-filters">
+        <h2>Exercise Library</h2>
+        <div class="card">
+          <div class="form-group">
+            <label for="exercise-search">Search Exercise</label>
+            <input type="text" id="exercise-search" name="search" placeholder="e.g. Bench Press, Squat..." />
+          </div>
+          <div class="form-group">
+            <label for="muscle-filter">Muscle Group</label>
+            <select name="muscle" id="muscle-filter">
+              <option value="">All muscles</option>
+              <option value="chest">Chest</option>
+              <option value="back">Back</option>
+              <option value="legs">Legs</option>
+              <option value="shoulders">Shoulders</option>
+              <option value="arms">Arms</option>
+              <option value="abs">Abs</option>
+            </select>
+          </div>
+          <button type="button" id="reset-filters" class="btn">Reset Filters</button>
+        </div>
+      </section>
+      <!-- Exercise results -->
+      <section id="exercise-results">
+        <h2>Available Exercises</h2>
+        <p id="exercises-status">Loading exercises...</p>
+        <div class="exercises-grid" id="exercises-list"></div>
+      </section>
+    </main>
+    <!-- Footer -->
+    <footer>
+      <p>© 2026 Gym Workout Tracker — Francesco Magistro</p>
+    </footer>
+    <script src="script.js"></script>
+  </body>
+</html>
