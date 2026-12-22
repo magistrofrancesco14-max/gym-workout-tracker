@@ -23,6 +23,19 @@ const updateUserState = function () {
 
 updateUserState();
 
+const getWorkouts = function () {
+  let workouts = [];
+  const savedWorkouts = localStorage.getItem("workouts");
+  if (savedWorkouts) {
+    workouts = JSON.parse(savedWorkouts);
+  }
+  return workouts;
+};
+
+const saveWorkouts = function (workouts) {
+  localStorage.setItem("workouts", JSON.stringify(workouts));
+};
+
 // Login form
 const loginForm = document.getElementById("login-form");
 const loginEmail = document.getElementById("login-email");
@@ -63,6 +76,9 @@ const athleteName = document.getElementById("athlete-name");
 const athleteWeight = document.getElementById("athlete-weight");
 const athleteGoal = document.getElementById("athlete-goal");
 const profileMessage = document.getElementById("profile-message");
+const profileSessions = document.getElementById("profile-sessions");
+const profileVolume = document.getElementById("profile-volume");
+const profileExercises = document.getElementById("profile-exercises");
 
 if (profileForm) {
   const userProfile = localStorage.getItem("userProfile");
@@ -72,6 +88,26 @@ if (profileForm) {
     athleteWeight.value = userProfileObj.weight;
     athleteGoal.value = userProfileObj.goal;
   }
+
+  const workouts = getWorkouts();
+  profileExercises.textContent = workouts.length;
+  let totalVolume = 0;
+  for (let i = 0; i < workouts.length; i++) {
+    if (workouts[i].completed === true) {
+      totalVolume += workouts[i].sets * workouts[i].reps * workouts[i].weight;
+    }
+  }
+  profileVolume.textContent = `${totalVolume} kg`;
+  let completedSessions = 0;
+  for (let d = 1; d <= 3; d++) {
+    const dayItems = workouts.filter((workout) => workout.day === d);
+    const dayCompleted = dayItems.filter((item) => item.completed === true);
+    if (dayItems.length > 0 && dayCompleted.length === dayItems.length) {
+      completedSessions += 1;
+    }
+  }
+  profileSessions.textContent = completedSessions;
+
   profileForm.addEventListener("submit", (event) => {
     event.preventDefault();
     const name = athleteName.value.trim();
@@ -283,20 +319,6 @@ const tabDay3 = document.getElementById("tab-day-3");
 
 if (workoutList) {
   let selectedDay = 1;
-
-  const getWorkouts = function () {
-    let workouts = [];
-    const savedWorkouts = localStorage.getItem("workouts");
-    if (savedWorkouts) {
-      workouts = JSON.parse(savedWorkouts);
-    }
-    return workouts;
-  };
-
-  const saveWorkouts = function (workouts) {
-    localStorage.setItem("workouts", JSON.stringify(workouts));
-  };
-
   const renderWorkouts = function () {
     workoutList.textContent = "";
     progressionBody.textContent = "";
@@ -309,6 +331,7 @@ if (workoutList) {
       workoutList.appendChild(p);
       return;
     }
+
     for (let i = 0; i < dayWorkouts.length; i++) {
       const item = dayWorkouts[i];
       const article = document.createElement("article");
