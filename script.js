@@ -91,3 +91,419 @@ if (profileForm) {
     }
   });
 }
+
+// Exercises
+const exerciseSearch = document.getElementById("exercise-search");
+const muscleFilter = document.getElementById("muscle-filter");
+const resetFilters = document.getElementById("reset-filters");
+const exercisesStatus = document.getElementById("exercises-status");
+const exercisesList = document.getElementById("exercises-list");
+
+if (exercisesList) {
+  let exercises = [];
+  function renderExercises(list) {
+    exercisesList.textContent = "";
+    if (list.length === 0) {
+      exercisesStatus.textContent = "No exercises found.";
+    } else {
+      exercisesStatus.textContent = `Showing ${list.length} exercises`;
+    }
+    for (let i = 0; i < list.length; i++) {
+      const item = list[i];
+      const article = document.createElement("article");
+      article.classList.add("card");
+      const heading3 = document.createElement("h3");
+      heading3.textContent = item.name;
+      article.appendChild(heading3);
+      const span = document.createElement("span");
+      span.classList.add("badge");
+      span.textContent = item.category;
+      article.appendChild(span);
+      const p = document.createElement("p");
+      p.textContent = `Equipment: ${item.equipment}`;
+      article.appendChild(p);
+      const select = document.createElement("select");
+      select.classList.add("card-day-select");
+      for (let d = 1; d <= 3; d++) {
+        const option = document.createElement("option");
+        option.value = d;
+        option.textContent = `Day ${d}`;
+        select.appendChild(option);
+      }
+      article.appendChild(select);
+      const input = document.createElement("input");
+      input.classList.add("card-weight-input");
+      input.type = "number";
+      input.min = 0;
+      input.max = 500;
+      input.step = 0.25;
+      input.placeholder = "Starting weight (kg)";
+      article.appendChild(input);
+
+      const btn = document.createElement("button");
+      btn.classList.add("btn", "add-exercise-btn");
+      btn.textContent = `Add to Workout`;
+      btn.type = "button";
+      btn.dataset.id = item.id;
+      article.appendChild(btn);
+      exercisesList.appendChild(article);
+    }
+  }
+  async function fetchExercises() {
+    try {
+      exercisesStatus.textContent = "Loading exercises...";
+      const response = await fetch("https://wger.de/api/v2/exerciseinfo/?language=2&limit=50");
+
+      if (!response.ok) {
+        throw new Error(`Error HTTP: ${response.status}`);
+      }
+      const data = await response.json();
+      exercises = [];
+      for (let i = 0; i < data.results.length; i++) {
+        const rawExercise = data.results[i];
+        let translate = null;
+        for (let j = 0; j < rawExercise.translations.length; j++) {
+          if (rawExercise.translations[j].language === 2) {
+            translate = rawExercise.translations[j];
+            break;
+          }
+        }
+        if (translate !== null && translate.name.trim() !== "") {
+          let categoryName = "Other";
+          if (rawExercise.category && rawExercise.category.name) {
+            categoryName = rawExercise.category.name;
+          }
+          let equipmentName = "Bodyweight";
+          if (rawExercise.equipment && rawExercise.equipment.length > 0) {
+            equipmentName = rawExercise.equipment[0].name;
+          }
+          const exercise = {
+            id: rawExercise.id,
+            name: translate.name.trim(),
+            category: categoryName,
+            equipment: equipmentName,
+          };
+          exercises.push(exercise);
+        }
+      }
+      console.log(exercises.length, exercises[0]);
+      renderExercises(exercises);
+    } catch (error) {
+      console.error("Error: ", error);
+      exercisesStatus.textContent = "Failed to load exercises. Please try again.";
+    }
+  }
+  fetchExercises();
+
+  const filterExercises = function () {
+    const searchText = exerciseSearch.value.trim().toLowerCase();
+    const selectedMuscle = muscleFilter.value.toLowerCase();
+    const filteredExercises = exercises.filter((exercise) => {
+      const isName = exercise.name.toLowerCase().includes(searchText);
+      const matchesMuscle = selectedMuscle === "" || exercise.category.toLowerCase() === selectedMuscle;
+      return isName && matchesMuscle;
+    });
+    renderExercises(filteredExercises);
+  };
+  exerciseSearch.addEventListener("input", (event) => {
+    filterExercises();
+  });
+  muscleFilter.addEventListener("change", () => {
+    filterExercises();
+  });
+  resetFilters.addEventListener("click", (event) => {
+    exerciseSearch.value = "";
+    muscleFilter.value = "";
+
+    filterExercises();
+  });
+
+  exercisesList.addEventListener("click", (event) => {
+    const btn = event.target.closest(".add-exercise-btn");
+    if (!btn) return;
+    const exerciseId = Number(btn.dataset.id);
+    const selectedExercise = exercises.find((item) => item.id === exerciseId);
+    if (!selectedExercise) return;
+    const card = btn.closest(".card");
+    const daySelect = card.querySelector(".card-day-select");
+    const weightInput = card.querySelector(".card-weight-input");
+    const chosenDay = Number(daySelect.value);
+    let chosenWeight = 0;
+    if (weightInput.value.trim() !== "") {
+      const parsedWeight = Number(weightInput.value);
+      if (!Number.isNaN(parsedWeight) && parsedWeight >= 0 && parsedWeight <= 500) {
+        chosenWeight = parsedWeight;
+      }
+    }
+
+    let workouts = [];
+    const savedWorkouts = localStorage.getItem("workouts");
+    if (savedWorkouts) {
+      workouts = JSON.parse(savedWorkouts);
+    }
+    const newWorkout = {
+      id: Date.now(),
+      name: selectedExercise.name,
+      day: chosenDay,
+      sets: 3,
+      reps: 10,
+      weight: chosenWeight,
+      rest: 90,
+      notes: `${selectedExercise.category} - ${selectedExercise.equipment}`,
+      completed: false,
+      week2: "",
+      week3: "",
+      week4: "",
+    };
+    workouts.push(newWorkout);
+    localStorage.setItem("workouts", JSON.stringify(workouts));
+    exercisesStatus.textContent = `Added ${selectedExercise.name} to Day ${chosenDay} workout!`;
+
+    btn.textContent = "Added";
+  });
+}
+
+// Workouts
+const workoutForm = document.getElementById("workout-form");
+const workoutMessage = document.getElementById("workout-message");
+const exerciseName = document.getElementById("exercise-name");
+const exerciseDay = document.getElementById("exercise-day");
+const exerciseSets = document.getElementById("exercise-sets");
+const exerciseReps = document.getElementById("exercise-reps");
+const exerciseWeight = document.getElementById("exercise-weight");
+const exerciseRest = document.getElementById("exercise-rest");
+const exerciseNotes = document.getElementById("exercise-notes");
+const currentDayTitle = document.getElementById("current-day-title");
+const workoutList = document.getElementById("workout-list");
+const completeDayBtn = document.getElementById("complete-day-btn");
+const progressionBody = document.getElementById("progression-body");
+const tabDay1 = document.getElementById("tab-day-1");
+const tabDay2 = document.getElementById("tab-day-2");
+const tabDay3 = document.getElementById("tab-day-3");
+
+if (workoutList) {
+  let selectedDay = 1;
+
+  const getWorkouts = function () {
+    let workouts = [];
+    const savedWorkouts = localStorage.getItem("workouts");
+    if (savedWorkouts) {
+      workouts = JSON.parse(savedWorkouts);
+    }
+    return workouts;
+  };
+
+  const saveWorkouts = function (workouts) {
+    localStorage.setItem("workouts", JSON.stringify(workouts));
+  };
+
+  const renderWorkouts = function () {
+    workoutList.textContent = "";
+    progressionBody.textContent = "";
+    currentDayTitle.textContent = `Day ${selectedDay} Exercises`;
+    const workouts = getWorkouts();
+    const dayWorkouts = workouts.filter((workout) => workout.day === selectedDay);
+    if (dayWorkouts.length === 0) {
+      const p = document.createElement("p");
+      p.textContent = "No exercises for this day yet.";
+      workoutList.appendChild(p);
+      return;
+    }
+    for (let i = 0; i < dayWorkouts.length; i++) {
+      const item = dayWorkouts[i];
+      const article = document.createElement("article");
+      article.classList.add("card");
+      const h3 = document.createElement("h3");
+      h3.textContent = item.name;
+      const span = document.createElement("span");
+      span.classList.add("status-badge");
+      if (item.completed) {
+        span.classList.add("badge-accent");
+        span.textContent = "Completed";
+      } else {
+        span.textContent = "To do";
+      }
+      article.append(h3, span);
+      const summaryP = document.createElement("p");
+      summaryP.textContent = `${item.sets} sets x ${item.reps} reps - ${item.weight} kg - Rest: ${item.rest}s`;
+      article.appendChild(summaryP);
+      const notesP = document.createElement("p");
+      if (item.notes !== "") {
+        notesP.textContent = `Notes: ${item.notes}`;
+        article.appendChild(notesP);
+      }
+      const toggleBtn = document.createElement("button");
+      toggleBtn.classList.add("btn", "toggle-complete-btn");
+      if (item.completed === true) {
+        toggleBtn.textContent = "Undo";
+      } else {
+        toggleBtn.textContent = "Mark Completed";
+      }
+      toggleBtn.type = "button";
+      toggleBtn.dataset.id = item.id;
+
+      const deleteBtn = document.createElement("button");
+      deleteBtn.classList.add("btn", "delete-workout-btn");
+      deleteBtn.textContent = "Delete";
+      deleteBtn.type = "button";
+      deleteBtn.dataset.id = item.id;
+      article.append(toggleBtn, deleteBtn);
+      workoutList.appendChild(article);
+      let tableNotes = "-";
+      if (item.notes !== "") {
+        tableNotes = item.notes;
+      }
+      const tr = document.createElement("tr");
+      const infoValues = [item.name, `${item.sets} x ${item.reps}`, `${item.rest}s`];
+      for (let j = 0; j < infoValues.length; j++) {
+        const td = document.createElement("td");
+        td.textContent = infoValues[j];
+        tr.appendChild(td);
+      }
+      const weekKeys = ["weight", "week2", "week3", "week4"];
+      for (let w = 0; w < weekKeys.length; w++) {
+        const key = weekKeys[w];
+        const td = document.createElement("td");
+        const weekInput = document.createElement("input");
+        weekInput.classList.add("week-weight-input");
+        weekInput.type = "number";
+        weekInput.min = 0;
+        weekInput.max = 500;
+        weekInput.step = 0.25;
+        weekInput.placeholder = "-";
+        weekInput.value = item[key] ?? "";
+        weekInput.dataset.id = item.id;
+        weekInput.dataset.week = key;
+        td.appendChild(weekInput);
+        tr.appendChild(td);
+      }
+      const notedTd = document.createElement("td");
+      notedTd.textContent = tableNotes;
+      tr.appendChild(notedTd);
+      progressionBody.appendChild(tr);
+    }
+  };
+  tabDay1.addEventListener("click", (event) => {
+    selectedDay = 1;
+    renderWorkouts();
+  });
+  tabDay2.addEventListener("click", (event) => {
+    selectedDay = 2;
+    renderWorkouts();
+  });
+  tabDay3.addEventListener("click", (event) => {
+    selectedDay = 3;
+    renderWorkouts();
+  });
+  workoutForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const name = exerciseName.value.trim();
+    const day = Number(exerciseDay.value);
+    const sets = Number(exerciseSets.value);
+    const reps = Number(exerciseReps.value);
+    const weight = Number(exerciseWeight.value);
+    const rest = Number(exerciseRest.value);
+    const notes = exerciseNotes.value.trim();
+    if (
+      name === "" ||
+      Number.isNaN(day) ||
+      day < 1 ||
+      day > 3 ||
+      Number.isNaN(sets) ||
+      sets < 1 ||
+      sets > 15 ||
+      Number.isNaN(reps) ||
+      reps < 1 ||
+      reps > 200 ||
+      Number.isNaN(weight) ||
+      weight < 0 ||
+      weight > 500 ||
+      Number.isNaN(rest) ||
+      rest < 15 ||
+      rest > 300
+    ) {
+      workoutMessage.textContent = "Please enter valid exercise details (name, day 1-3, sets 1-15, reps 1-200, weight 0-500 kg, rest 15-300 s)";
+    } else {
+      const workouts = getWorkouts();
+      const newExercise = {
+        id: Date.now(),
+        name: name,
+        day: day,
+        sets: sets,
+        reps: reps,
+        weight: weight,
+        rest: rest,
+        notes: notes,
+        completed: false,
+        week2: "",
+        week3: "",
+        week4: "",
+      };
+      workouts.push(newExercise);
+      saveWorkouts(workouts);
+      console.log(newExercise);
+      selectedDay = day;
+      renderWorkouts();
+      workoutMessage.textContent = "Exercise added successfully!";
+      workoutForm.reset();
+    }
+  });
+  workoutList.addEventListener("click", (event) => {
+    const toggleBtn = event.target.closest(".toggle-complete-btn");
+    const deleteBtn = event.target.closest(".delete-workout-btn");
+    if (toggleBtn) {
+      const workoutId = Number(toggleBtn.dataset.id);
+      const workouts = getWorkouts();
+      const targetWorkout = workouts.find((item) => item.id === workoutId);
+      if (targetWorkout) {
+        targetWorkout.completed = !targetWorkout.completed;
+        saveWorkouts(workouts);
+        renderWorkouts();
+      }
+    } else if (deleteBtn) {
+      const workoutId = Number(deleteBtn.dataset.id);
+      const workouts = getWorkouts();
+      const updatedWorkouts = workouts.filter((workout) => workout.id !== workoutId);
+      saveWorkouts(updatedWorkouts);
+      renderWorkouts();
+    }
+  });
+  completeDayBtn.addEventListener("click", (event) => {
+    const workouts = getWorkouts();
+    for (let i = 0; i < workouts.length; i++) {
+      if (workouts[i].day === selectedDay) {
+        workouts[i].completed = true;
+      }
+    }
+    saveWorkouts(workouts);
+    renderWorkouts();
+    workoutMessage.textContent = `Day ${selectedDay} marked as completed!`;
+  });
+  renderWorkouts();
+  progressionBody.addEventListener("change", (event) => {
+    const input = event.target.closest(".week-weight-input");
+    if (!input) return;
+    const workoutId = Number(input.dataset.id);
+    const weekKey = input.dataset.week;
+    const workouts = getWorkouts();
+    const targetWorkout = workouts.find((item) => item.id === workoutId);
+    if (!targetWorkout) return;
+    const rawValue = input.value.trim();
+    if (rawValue === "") {
+      targetWorkout[weekKey] = "";
+    } else {
+      const parsedValue = Number(rawValue);
+      if (!Number.isNaN(parsedValue) && parsedValue >= 0 && parsedValue <= 500) {
+        targetWorkout[weekKey] = parsedValue;
+      } else {
+        return;
+      }
+    }
+
+    saveWorkouts(workouts);
+    workoutMessage.textContent = "Progression saved!";
+    if (weekKey === "weight") {
+      renderWorkouts();
+    }
+  });
+}

@@ -38,7 +38,7 @@
           </article>
           <article class="card">
             <h3>Total Volume</h3>
-            <p id="total-volume">0 Kg</p>
+            <p id="total-volume">0 kg</p>
           </article>
           <article class="card">
             <h3>Weekly Goal</h3>
@@ -52,50 +52,39 @@
           <span class="badge badge-accent">Today</span>
           <span class="badge" id="today-day-badge">Day 1</span>
           <h3 id="today-title">Day 1</h3>
+          <div class="day-tabs">
+            <button type="button" class="btn tab-btn" id="home-day-1">Day 1</button>
+            <button type="button" class="btn tab-btn" id="home-day-2">Day 2</button>
+            <button type="button" class="btn tab-btn" id="home-day-3">Day 3</button>
+          </div>
+          <div id="today-exercises-list"></div>
+          <button type="button" id="reset-week-btn" class="btn">Reset Week</button>
+          <p id="home-message" class="form-message"></p>
 
           <a href="workouts.html">Open Workout</a>
         </article>
       </section>
       <section id="your-split">
-        <h2>Your split</h2>
+        <h2>Your Split</h2>
         <div class="split-cards">
           <article class="card">
             <h3>Day 1</h3>
-            <p>Gruppi muscolari</p>
+            <p id="summary-day-1">0 exercises</p>
             <span class="status-badge" id="status-day-1">Pending</span>
             <a href="workouts.html">View Day 1</a>
           </article>
           <article class="card">
             <h3>Day 2</h3>
-            <p>Gruppi muscolari</p>
+            <p id="summary-day-2">0 exercises</p>
             <span class="status-badge" id="status-day-2">Pending</span>
             <a href="workouts.html">View Day 2</a>
           </article>
           <article class="card">
             <h3>Day 3</h3>
-            <p>Gruppi muscolari</p>
+            <p id="summary-day-3">0 exercises</p>
             <span class="status-badge" id="status-day-3">Pending</span>
             <a href="workouts.html">View Day 3</a>
           </article>
-        </div>
-      </section>
-
-      <section id="rest-timer">
-        <h2>Rest Time</h2>
-        <div class="card timer-card">
-          <p class="timer-display" id="timer-display">01:30</p>
-          <label for="timer-select">Rest duration</label>
-          <select name="rest-duration" id="timer-select">
-            <option value="60">60"</option>
-            <option value="90" selected>90"</option>
-            <option value="120">120"</option>
-            <option value="180">180"</option>
-          </select>
-          <div class="timer-controls">
-            <button type="button" id="timer-start">Start</button>
-            <button type="button" id="timer-pause">Pause</button>
-            <button type="button" id="timer-reset">Reset</button>
-          </div>
         </div>
       </section>
     </main>
