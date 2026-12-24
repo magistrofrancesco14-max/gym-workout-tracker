@@ -7,8 +7,12 @@
 
 /* Generics */
 body {
-  font-family: sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background-color: var(--bg);
+  background-image: radial-gradient(circle at center, rgba(59, 130, 246, 0.24), transparent 55%);
+  background-size: 200% 200%;
+  background-repeat: no-repeat;
+  animation: bgGlow 10s ease-in-out infinite alternate;
   color: var(--text);
   line-height: 1.6;
   display: flex;
@@ -16,10 +20,19 @@ body {
   min-height: 100vh;
 }
 
+@keyframes bgGlow {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 100%;
+  }
+}
+
 /* Utils */
 main {
   max-width: 1200px;
-  margin-inline: auto; /* Larghezza */
+  margin-inline: auto; /* Center container */
   width: 100%;
   padding: 24px;
   flex-grow: 1;
@@ -82,6 +95,14 @@ h2 {
   display: flex;
   flex-direction: column;
   gap: 20px;
+  transition:
+    transform 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+  border-color: var(--accent);
 }
 
 .card a {
@@ -137,20 +158,31 @@ select:focus {
   outline: none;
 }
 
-.btn,
-.timer-controls button {
-  background-color: var(--accent);
+.btn {
+  background-color: var(--glass-bg);
   color: #ffffff;
-  border: none;
+  border: 1px solid var(--glass-border);
   border-radius: 20px;
-  padding: 20px;
-  transition: background-color 0.25s ease;
+  padding: 12px 20px;
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    transform 0.2s ease;
   cursor: pointer;
+  backdrop-filter: blur(12px) saturate(180%);
+  -webkit-backdrop-filter: blur(12px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 4px 16px rgba(0, 0, 0, 0.25);
 }
 
-.btn:hover,
-.timer-controls button:hover {
-  background-color: var(--accent-hover);
+.btn:hover {
+  background-color: var(--glass-bg-hover);
+  transform: translateY(-1px);
+}
+
+.btn:active {
+  transform: scale(0.98);
 }
 
 .form-message {
@@ -171,13 +203,6 @@ select:focus {
   color: #ffffff;
 }
 
-.timer-display {
-  font-weight: bold;
-  font-size: 2.5rem;
-  text-align: center;
-}
-
-.timer-controls,
 .day-tabs {
   display: flex;
   gap: 12px;
@@ -208,6 +233,18 @@ td {
 th {
   background-color: var(--surface-alt);
   color: var(--text-muted);
+}
+
+.week-weight-input {
+  min-width: 72px;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
+#today-exercises-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 @media (max-width: 768px) {

@@ -23,6 +23,7 @@ const updateUserState = function () {
 
 updateUserState();
 
+// Shared localStorage helpers
 const getWorkouts = function () {
   let workouts = [];
   const savedWorkouts = localStorage.getItem("workouts");
@@ -529,4 +530,116 @@ if (workoutList) {
       renderWorkouts();
     }
   });
+}
+
+// Home dashboard
+// Overview
+const weekProgress = document.getElementById("week-progress");
+const weekProgressBar = document.getElementById("week-progress-bar");
+const completedSessionsEl = document.getElementById("completed-sessions");
+const totalVolumeEl = document.getElementById("total-volume");
+const weeklyGoalEl = document.getElementById("weekly-goal");
+// Today's Workout
+const todayDayBadge = document.getElementById("today-day-badge");
+const todayTitle = document.getElementById("today-title");
+const homeDay1 = document.getElementById("home-day-1");
+const homeDay2 = document.getElementById("home-day-2");
+const homeDay3 = document.getElementById("home-day-3");
+const todayExercisesList = document.getElementById("today-exercises-list");
+const resetWeekBtn = document.getElementById("reset-week-btn");
+const homeMessage = document.getElementById("home-message");
+// Your Split
+const summaryDay1 = document.getElementById("summary-day-1");
+const summaryDay2 = document.getElementById("summary-day-2");
+const summaryDay3 = document.getElementById("summary-day-3");
+const statusDay1 = document.getElementById("status-day-1");
+const statusDay2 = document.getElementById("status-day-2");
+const statusDay3 = document.getElementById("status-day-3");
+
+if (weekProgress) {
+  let homeSelectedDay = 1;
+  const renderHome = function () {
+    const workouts = getWorkouts();
+    let weeklyGoal = 3;
+    const userProfile = localStorage.getItem("userProfile");
+    if (userProfile) {
+      const userProfileObj = JSON.parse(userProfile);
+      if (userProfileObj.goal > 0) {
+        weeklyGoal = userProfileObj.goal;
+      }
+    }
+    let totalVolume = 0;
+    for (let i = 0; i < workouts.length; i++) {
+      if (workouts[i].completed === true) {
+        totalVolume += workouts[i].sets * workouts[i].reps * workouts[i].weight;
+      }
+    }
+    const summaryEls = [summaryDay1, summaryDay2, summaryDay3];
+    const statusEls = [statusDay1, statusDay2, statusDay3];
+    let completedSessions = 0;
+    for (let d = 1; d <= 3; d++) {
+      const dayItems = workouts.filter((workout) => workout.day === d);
+      const dayCompleted = dayItems.filter((item) => item.completed === true);
+      if (dayItems.length === 0) {
+        summaryEls[d - 1].textContent = "0 exercises";
+      } else {
+        summaryEls[d - 1].textContent = `${dayCompleted.length} / ${dayItems.length} exercises completed`;
+      }
+      if (dayItems.length > 0 && dayCompleted.length === dayItems.length) {
+        completedSessions += 1;
+        statusEls[d - 1].textContent = "Completed";
+        statusEls[d - 1].classList.add("badge-accent");
+      } else {
+        statusEls[d - 1].textContent = "Pending";
+        statusEls[d - 1].classList.remove("badge-accent");
+      }
+    }
+    weekProgress.textContent = `${completedSessions} of ${weeklyGoal} days completed`;
+    weekProgressBar.max = weeklyGoal;
+    weekProgressBar.value = completedSessions;
+    completedSessionsEl.textContent = completedSessions;
+    totalVolumeEl.textContent = `${totalVolume} kg`;
+    weeklyGoalEl.textContent = `${completedSessions} / ${weeklyGoal}`;
+    todayDayBadge.textContent = `Day ${homeSelectedDay}`;
+    todayTitle.textContent = `Day ${homeSelectedDay}`;
+    todayExercisesList.textContent = "";
+    const todayItems = workouts.filter((workout) => workout.day === homeSelectedDay);
+    if (todayItems.length === 0) {
+      const p = document.createElement("p");
+      p.textContent = "No exercises scheduled for this day.";
+      todayExercisesList.append(p);
+    } else {
+      for (const todayItem of todayItems) {
+        let statusLabel = "To do";
+        if (todayItem.completed) {
+          statusLabel = "Completed";
+        }
+        const p = document.createElement("p");
+        p.textContent = `${todayItem.name} - ${todayItem.sets} x ${todayItem.reps} ${todayItem.weight} kg ${statusLabel}`;
+        todayExercisesList.append(p);
+      }
+    }
+  };
+  homeDay1.addEventListener("click", (event) => {
+    homeSelectedDay = 1;
+    renderHome();
+  });
+  homeDay2.addEventListener("click", (event) => {
+    homeSelectedDay = 2;
+    renderHome();
+  });
+  homeDay3.addEventListener("click", (event) => {
+    homeSelectedDay = 3;
+    renderHome();
+  });
+  resetWeekBtn.addEventListener("click", (event) => {
+    const workouts = getWorkouts();
+    for (const workout of workouts) {
+      workout.completed = false;
+    }
+    saveWorkouts(workouts);
+    renderHome();
+    homeMessage.textContent = "Week reset! Ready for a new training week";
+  });
+  renderHome();
 }

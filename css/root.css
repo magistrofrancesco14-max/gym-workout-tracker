@@ -9,4 +9,7 @@
   --danger: #ef4444; /* form error*/
   --accent: #3b82f6;
   --accent-hover: #2563eb;
+  --glass-bg: rgba(59, 130, 246, 0.25);
+  --glass-bg-hover: rgba(59, 130, 246, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.25);
 }
